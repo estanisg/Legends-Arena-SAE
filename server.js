@@ -459,11 +459,37 @@ function serveGame(req, res, file) {
   });
 }
 
+// ---------------------------------------------------------------- recursos del juego (carpeta assets/)
+const ASSET_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', glb: 'model/gltf-binary', json: 'application/json', bin: 'application/octet-stream' };
+function serveAsset(req, res, pathname) {
+  let rel;
+  try { rel = decodeURIComponent(pathname.slice('/assets/'.length)); } catch (_) { res.writeHead(400); return res.end(); }
+  const base = fs.existsSync(path.join(PUBLIC_DIR, 'assets')) ? path.join(PUBLIC_DIR, 'assets') : path.join(__dirname, 'assets');
+  const file = path.join(base, rel);
+  if (!file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); } // evita salirse de la carpeta
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('No encontrado'); }
+    const type = ASSET_TYPES[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream';
+    const head = { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable', 'Accept-Ranges': 'bytes' };
+    const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); // Safari necesita rangos para reproducir video
+    if (rg && (rg[1] || rg[2])) {
+      let a = rg[1] ? +rg[1] : Math.max(0, st.size - +rg[2]), b = rg[1] && rg[2] ? Math.min(+rg[2], st.size - 1) : st.size - 1;
+      if (a > b || a >= st.size) { res.writeHead(416, { 'Content-Range': 'bytes */' + st.size }); return res.end(); }
+      res.writeHead(206, { ...head, 'Content-Range': 'bytes ' + a + '-' + b + '/' + st.size, 'Content-Length': b - a + 1 });
+      return req.method === 'HEAD' ? res.end() : fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'Content-Length': st.size });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (url.pathname.startsWith('/assets/')) return serveAsset(req, res, url.pathname);
     const pf = path.join(PUBLIC_DIR, 'index.html');
     return serveGame(req, res, fs.existsSync(pf) ? pf : path.join(__dirname, 'index.html'));
   } catch (e) {
