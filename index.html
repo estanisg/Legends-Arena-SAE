@@ -39,7 +39,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ground);color:va
 @keyframes dp{0%{transform:scale(.15)}100%{transform:scale(1)}}
 @keyframes ds{0%{transform:scale(1)}100%{transform:scale(0)}}
 @keyframes dfo{0%,97%{opacity:1}100%{opacity:0}}
-#trB{position:fixed;left:calc(calc(12*var(--u)) + env(safe-area-inset-left,0px));top:calc(calc(226*var(--u)) + env(safe-area-inset-top,0px));z-index:30;display:none;flex-direction:column;gap:calc(6*var(--u));width:calc(104*var(--u))}
+#trB{position:fixed;left:calc(calc(12*var(--u)) + env(safe-area-inset-left,0px));top:calc(calc(104*var(--u)) + env(safe-area-inset-top,0px));z-index:30;display:none;flex-direction:column;gap:calc(6*var(--u));width:calc(104*var(--u))}
 #trB b{font-size:calc(10*var(--u));letter-spacing:.06em;text-align:center;color:#ffd166;text-shadow:0 calc(1*var(--u)) calc(3*var(--u)) #000}
 #trB button{height:calc(36*var(--u));border-radius:calc(10*var(--u));border:calc(2*var(--u)) solid #c99a3f;background:linear-gradient(#16335e,#0a1830);box-shadow:inset 0 0 calc(8*var(--u)) rgba(70,180,255,.4),0 0 calc(8*var(--u)) rgba(0,0,0,.4);color:#e8f4ff;font-size:calc(12*var(--u));font-weight:700;opacity:.9}
 #trB button:active{filter:brightness(1.4)}
@@ -446,6 +446,8 @@ body.net #wave{display:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@500&display=swap" rel="stylesheet">
 <style id="laCss">
 #laAuth,#laLb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(10*var(--u));overflow:auto;touch-action:pan-y}
+#laPick{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(10*var(--u));overflow:auto;z-index:250;background:linear-gradient(rgba(5,9,18,.45),rgba(5,9,18,.72)),var(--mbg) center/cover no-repeat #070b12}
+#laPick .mb{width:100%;padding:calc(13*var(--u)) calc(8*var(--u));font-size:calc(15*var(--u))!important}#laAuth .laTabs{display:none}#laBackP{margin-top:calc(2*var(--u))}
 #laAuth{z-index:250;background:linear-gradient(rgba(5,9,18,.45),rgba(5,9,18,.72)),var(--mbg) center/cover no-repeat #070b12}
 #laLb{z-index:240;background:rgba(4,8,14,.84)}
 .laBox{width:min(calc(380*var(--u)),94vw);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:calc(9*var(--u));text-align:center;padding:calc(16*var(--u));border-radius:calc(16*var(--u));border:calc(2*var(--u)) solid #c99a3f;background:rgba(6,11,20,.86);box-shadow:0 0 calc(22*var(--u)) rgba(50,150,255,.3)}
@@ -631,7 +633,8 @@ letter-spacing:calc(1*var(--u))!important;text-transform:uppercase!important;col
 #legInfo,#pkInfo{padding:calc(18*var(--u)) calc(20*var(--u))!important}
 #ldPanel{padding:calc(20*var(--u)) calc(24*var(--u))!important}
 /* La Sala de Pruebas ya no es un modo elegible: se entra con "Probar" desde Detalles */
-#mSelB img[data-k="prueba"],#mOpts .mo[data-k="prueba"]{display:none!important}
+#mSelB img[data-k="prueba"],#mSelB img[data-k="arena"],#mOpts{display:none!important}
+#main #mSelB{cursor:default}
 
 /* ===== Selección de leyenda (igual que Leyendas, con Jugar) ===== */
 #menu{overflow:hidden;color:#fff;background:linear-gradient(rgba(5,9,18,.35),rgba(5,9,18,.62)),var(--mbg) center/cover no-repeat #070b12!important}
@@ -1027,24 +1030,55 @@ html body #frb .frDot{right:calc(1*var(--u));top:calc(1*var(--u));width:calc(12*
 .ntRRb{display:flex;flex-direction:column;align-items:flex-end;gap:calc(6*var(--u));margin-top:calc(4*var(--u))}
 .ntRRb .mb{width:auto;min-width:calc(170*var(--u))}
 </style>
-<div id="ntV1" class="ntV"><div class="ntHd"><input id="ntName" maxlength="12" placeholder="Tu nombre"></div>
-<div class="ntCols">
-<div class="ntCol"><b>Salas disponibles</b><div id="ntRooms"><div class="ntM">Buscando salas…</div></div>
-<div class="ntRow ntJoinRow"><input id="ntCode" maxlength="5" placeholder="CÓDIGO" style="text-transform:uppercase"><input id="ntPwJ" maxlength="16" placeholder="Contraseña"><button class="mb sec" id="ntJoin">Unirse</button></div></div>
-<div class="ntCol"><b>Crear sala</b>
-
-<label class="ntPubL"><input type="checkbox" id="ntPub" checked> Pública</label>
-<label class="ntPubL"><input type="checkbox" id="ntHasPw"> Con contraseña</label>
-<input id="ntPw" maxlength="16" placeholder="Contraseña de la sala">
-<button class="mb" id="ntCreate">Crear sala</button></div>
-</div>
-<div id="ntMsg" class="ntM"></div><button class="mb sec" id="ntBack" style="display:none">‹ Volver</button></div>
-<div id="ntV2" class="ntV" style="display:none"><div class="ntCodeTag ntM">Sala <b id="ntC"></b> · <span id="ntModeT"></span></div>
+<div id="ntGrid"><div id="ntMain">
+<div id="ntV1" class="ntV"><input id="ntName" maxlength="12" style="display:none">
+<b class="ntSecT">Salas disponibles</b><div id="ntRooms"><div class="ntM">Buscando salas…</div></div>
+<button class="mb" id="ntCreate">Crear sala</button>
+<div id="ntMsg" class="ntM"></div><button class="mb sec" id="ntBack" style="display:none">‹ Volver</button>
+<div style="display:none"><input id="ntCode" maxlength="5"><input id="ntPwJ" maxlength="16"><button id="ntJoin" type="button"></button><input type="checkbox" id="ntPub" checked><input type="checkbox" id="ntHasPw"><input id="ntPw" maxlength="16"></div></div>
+<div id="ntV2" class="ntV" style="display:none"><div class="ntCodeTag ntM" style="display:none">Sala <b id="ntC"></b> · <span id="ntModeT"></span></div>
 <div class="ntRoomG"><div id="ntList"></div>
-<div class="ntRR"><div>Elige el mapa para empezar</div><div id="ntMaps"><button class="mb ntMap" data-map="lane"><b>Línea de nexos</b><small>1v1 · 2v2</small></button><button class="mb ntMap" data-map="m4"><b>Mapa batalla</b><small>4v4</small></button></div><div id="ntChars" style="display:none"></div>
-
+<div class="ntRR"><div class="ntSecT">Elige el mapa para empezar</div><div id="ntMaps"><button class="mb ntMap" data-map="lane"><b>Línea de nexos</b><small>1v1 · 2v2</small></button><button class="mb ntMap" data-map="m4"><b>Mapa batalla</b><small>4v4</small></button></div><div id="ntChars" style="display:none"></div>
 <div class="ntRRb"><div id="ntWait" class="ntM"></div><button class="mb" id="ntStart" style="display:none">Iniciar partida</button></div></div></div>
-<div id="ntMsg2" class="ntM"></div><button class="mb sec" id="ntLeave" style="display:none">Salir de la sala</button></div></div></div>
+<div id="ntMsg2" class="ntM"></div><button class="mb sec" id="ntLeave" style="display:none">Salir de la sala</button></div>
+</div>
+<div id="ntFrP"><div class="ntSecT">Amigos</div><div id="ntFrL"><div class="ntM">Cargando…</div></div></div></div></div></div>
+<style id="ntNew">
+#ntPanel .ntBox.ntWide{width:min(calc(1000*var(--u)),100%)!important}
+#ntFr{display:none!important}
+#ntGrid{display:grid;grid-template-columns:minmax(0,1fr) calc(250*var(--u));gap:calc(12*var(--u));align-items:start;text-align:left}
+#ntMain{min-width:0}.ntSecT{font-size:calc(12*var(--u));font-weight:800;color:#ffd166}
+#ntRooms{height:calc(190*var(--u))}
+#ntRooms .ntRm{display:flex;align-items:center;gap:calc(10*var(--u));width:100%;text-align:left;padding:calc(10*var(--u)) calc(12*var(--u))}
+#ntRooms .ntRmN{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+#ntRooms .ntRmI{opacity:.8;white-space:nowrap}#ntRooms .ntRmJ{padding:calc(5*var(--u)) calc(10*var(--u));border-radius:calc(8*var(--u));background:#1f8f3d;white-space:nowrap}
+#ntRooms .ntRm.full{opacity:.5}#ntRooms .ntRm.full .ntRmJ{background:#555}
+#ntCreate{width:100%}
+.ntRoomG{display:flex;flex-direction:column;gap:calc(10*var(--u))}
+#ntV2 #ntMaps{flex-direction:row}#ntV2 #ntMaps .ntMap{flex:1}
+#ntList{display:flex;flex-direction:column;gap:calc(8*var(--u))}
+#ntList .ntT{flex:none;padding:calc(8*var(--u)) calc(10*var(--u));background:rgba(0,0,0,.28)}
+#ntList .ntTh{display:flex;justify-content:space-between;align-items:center;gap:calc(6*var(--u));margin-bottom:calc(6*var(--u))}
+#ntList .ntTh>b{font-size:calc(12*var(--u))}.ntTb{display:flex;gap:calc(6*var(--u));flex:none}.ntTb .mb{width:auto;padding:calc(6*var(--u)) calc(10*var(--u))}
+.ntSl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(6*var(--u))}
+.ntS{display:flex;flex-direction:column;align-items:center;gap:calc(4*var(--u));min-width:0;position:relative;cursor:pointer}
+.ntSa{width:calc(56*var(--u));height:calc(56*var(--u));border-radius:50%;border:calc(3*var(--u)) solid var(--tc,#c99a3f);background:#26364b center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:calc(22*var(--u));font-weight:800}
+.ntS.me .ntSa{box-shadow:0 0 0 calc(2*var(--u)) #ffb13b,0 0 calc(10*var(--u)) #ffb13b}
+.ntSn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(11*var(--u));font-weight:700;text-align:center}
+.ntSe{cursor:default;opacity:.5}.ntSe .ntSa{border-style:dashed;background:rgba(255,255,255,.05)}.ntSe[data-team]{cursor:pointer;opacity:.75}
+.ntBotS .ntBotSel{max-width:100%;font-size:calc(9*var(--u));padding:0;background:#0c141c;color:#e8f1f5;border:calc(1*var(--u)) solid #2a4560;border-radius:calc(6*var(--u))}
+.ntBotX{position:absolute;top:calc(-4*var(--u));right:calc(2*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;border:0;background:#7a2a2a;color:#fff;font-size:calc(10*var(--u));padding:0}
+#ntFrP{display:flex;flex-direction:column;gap:calc(6*var(--u));background:rgba(0,0,0,.35);border:calc(2*var(--u)) solid #2a4560;border-radius:calc(12*var(--u));padding:calc(8*var(--u));min-height:calc(240*var(--u));max-height:calc(75vh)}
+#ntFrL{display:flex;flex-direction:column;gap:calc(6*var(--u));overflow:auto;min-height:0}
+.ntFr{display:flex;align-items:center;gap:calc(8*var(--u));padding:calc(6*var(--u));border-radius:calc(10*var(--u));background:rgba(255,255,255,.07);cursor:pointer}
+.ntFa{position:relative;width:calc(40*var(--u));height:calc(40*var(--u));flex:none;border-radius:50%;border:calc(2*var(--u)) solid #c99a3f;background:#26364b center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:800}
+.ntFa i{position:absolute;right:calc(-2*var(--u));bottom:calc(-2*var(--u));width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#6b7380;border:calc(2*var(--u)) solid #0a1220}.ntFa i.on{background:#3ddc6a}
+.ntFt{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(2*var(--u))}.ntFt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12*var(--u))}
+.ntFt small{display:flex;align-items:center;gap:calc(4*var(--u));font-weight:800}.ntFt small img{width:calc(16*var(--u));height:calc(16*var(--u));object-fit:contain}
+.ntFb{flex:none;width:calc(36*var(--u));height:calc(36*var(--u));border-radius:calc(10*var(--u));border:calc(2*var(--u)) solid;color:#fff;font-size:calc(22*var(--u));font-weight:800;line-height:1;padding:0}
+.ntFb.green{background:linear-gradient(#2fbf4f,#17802f);border-color:#7dff9a}.ntFb.blue{background:linear-gradient(#2f86e0,#1650a8);border-color:#8cc4ff}
+.ntFb:disabled{filter:grayscale(.8);opacity:.5}
+</style>
 <style id="frCss">
 .frDot{display:none;position:absolute;right:calc(6*var(--u));top:calc(6*var(--u));width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#ffd84a;border:calc(1.5*var(--u)) solid #000;box-shadow:0 0 calc(6*var(--u)) #ffd84a;pointer-events:none;z-index:9}
 .frDot.on{display:block}
@@ -1102,15 +1136,16 @@ html body #frb .frDot{right:calc(1*var(--u));top:calc(1*var(--u));width:calc(12*
 <div id="ntEnd"><button class="homeBtn" id="ntEndHome" aria-label="Salir al inicio"></button><div class="ntBox"><h2 id="ntEndT"></h2><p id="ntEndS"></p><div id="ntEndTb"></div><button class="mb" id="ntEndB">Volver a la sala</button><button class="mb sec" id="ntEndH">Salir al inicio</button></div></div>
 <div id="laAuth"><div class="laBox">
 <img id="laLogo" alt="Legends Arena">
-<div class="laTabs"><button type="button" class="mb" id="laTL">Entrar</button><button type="button" class="mb sec" id="laTR">Registrarse</button></div>
+<h2 id="laTt">Inicia sesión</h2><div class="laTabs"><button type="button" class="mb" id="laTL">Entrar</button><button type="button" class="mb sec" id="laTR">Registrarse</button></div>
 <form id="laForm" novalidate>
 <input id="laUser" maxlength="12" placeholder="Nombre de usuario" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
 <input id="laPw" type="password" maxlength="64" placeholder="Contraseña" autocomplete="current-password">
 <input id="laPw2" type="password" maxlength="64" placeholder="Repite la contraseña" autocomplete="new-password" style="display:none">
 <button class="mb" id="laGo" type="submit">Entrar</button>
 </form>
-<div id="laMsg"></div>
+<div id="laMsg"></div><button type="button" class="mb sec" id="laBackP">‹ Volver</button>
 </div></div>
+<div id="laPick"><div class="laBox"><img id="laLogo2" alt="Legends Arena"><button type="button" class="mb" id="laPL">Inicia Sesión</button><button type="button" class="mb" id="laPR">Regístrate</button></div></div>
 <div id="laLb"><button class="homeBtn" id="laLbHome" aria-label="Volver"></button><div class="laBox" style="width:min(calc(460*var(--u)),94vw)"><h2>Mejores puntuaciones</h2><div class="laSub">Modo Arena · puntuación máxima de cada jugador</div><div id="laRows"></div><button class="mb" id="laLbX">Cerrar</button></div></div>
 <style>
 body #main #laNews{height:calc(30.5*var(--u));padding:0 calc(14*var(--u));align-self:center;font-size:calc(12*var(--u));font-weight:800;color:#ffe9b0;border:calc(1.5*var(--u)) solid #c99a3f!important;border-radius:calc(8*var(--u));background:linear-gradient(#2a68d0,#164aa6 55%,#0b2f73);text-shadow:0 calc(1*var(--u)) calc(2*var(--u)) #000;white-space:nowrap}
@@ -1136,7 +1171,7 @@ body #main #laNews:active{transform:scale(.95)}
 // escribe aquí la URL del servidor, p. ej. 'https://mi-servidor.onrender.com'
 const LA_API_URL='https://legends-arena-sae.onrender.com';
 const g=id=>document.getElementById(id);
-{const lg=g('gTitle'),la=g('laLogo');if(lg&&la)la.src=lg.src} // mismo logo del menú de inicio
+{const lg=g('gTitle');for(const i of['laLogo','laLogo2']){const la=g(i);if(lg&&la)la.src=lg.src}} // mismo logo del menú de inicio
 const K={t:'la_tok',u:'la_usr',s:'la_srv',q:'la_pend'};
 const ls={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
 let API=(LA_API_URL||'').trim().replace(/\/+$/,'');
@@ -1155,8 +1190,10 @@ async function api(path,o){o=o||{};
   finally{clearTimeout(to)}}
 
 function msg(t,ok){const m=g('laMsg');m.textContent=t||'';m.style.color=ok?'#8fe3a0':''}
-function showAuth(on){g('laAuth').style.display=on?'flex':'none'}
-function setMode(m){mode=m;const reg=m==='reg';
+function showAuth(on){g('laAuth').style.display=on?'flex':'none';if(on)g('laPick').style.display='none'}
+function showPick(){g('laAuth').style.display='none';g('laPick').style.display='flex'}
+function openForm(m){setMode(m);showAuth(true)}
+function setMode(m){mode=m;const reg=m==='reg';g('laTt').textContent=reg?'Regístrate':'Inicia sesión';
   g('laTL').className=reg?'mb sec':'mb';g('laTR').className=reg?'mb':'mb sec';
   g('laPw2').style.display=reg?'':'none';g('laGo').textContent=reg?'Crear cuenta':'Entrar';
   g('laPw').autocomplete=reg?'new-password':'current-password';msg('')}
@@ -1177,12 +1214,12 @@ async function flushPending(){const p=getPend();if(!p||!user||p.user!==user.name
     else if(r.status!==401&&r.status!==429)ls.del(K.q)}catch(_){}}
 
 async function restore(){const box=g('laAuth');
-  if(!token){showAuth(true);return}
+  if(!token){showPick();return}
   box.classList.add('chk');msg('Comprobando sesión…',1);showAuth(true);
   try{
     const r=await api('/api/me');
     if(r.ok){setUser(r.data.user);offline=false;apply();showAuth(false);msg('');flushPending()}
-    else if(r.status===401){token='';ls.del(K.t);ls.del(K.u);msg('Tu sesión caducó, entra de nuevo')}
+    else if(r.status===401){token='';ls.del(K.t);ls.del(K.u);box.classList.remove('chk');showPick()}
     else throw{net:true}
   }catch(e){
     let c=null;try{c=JSON.parse(ls.get(K.u)||'null')}catch(_){}
@@ -1207,7 +1244,8 @@ g('laForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)retur
   busy=false;g('laGo').disabled=false});
 
 g('laOut').onclick=async()=>{try{await api('/api/logout',{method:'POST'})}catch(_){}
-  token='';user=null;offline=false;ls.del(K.t);ls.del(K.u);apply();setMode('login');g('laUser').value='';showAuth(true)};
+  token='';user=null;offline=false;ls.del(K.t);ls.del(K.u);apply();setMode('login');g('laUser').value='';showAuth(false);showPick()};
+g('laPL').onclick=()=>openForm('login');g('laPR').onclick=()=>openForm('reg');g('laBackP').onclick=()=>{showAuth(false);showPick()};
 
 // ---- ranking ----
 function mkRow(x,me){const d=document.createElement('div');d.className='laRow'+(me?' me':'')+(x.rank<=3?' t'+x.rank:'');
@@ -1239,7 +1277,9 @@ async function submit(score,wave){if(!user)return;
     else sp.textContent='No se pudo guardar el récord ('+(r.data.error||r.status)+')'
   }catch(e){addPend(score,wave);offline=true;apply();sp.textContent='Sin conexión: tu récord y tus Arena Coins se enviarán en cuanto vuelva internet'}}
 
-window.LAA={api,submit,openLb,get best(){return user?user.best:0},get user(){return user}};
+async function claim(win){if(!user||offline)return;try{const r=await api('/api/match',{method:'POST',body:{win:!!win}});
+  if(r.ok){setUser(Object.assign({},user,{coins:typeof r.data.coins==='number'?r.data.coins:user.coins}));if(r.data.added>0&&window.LOCK&&LOCK.toast)LOCK.toast('+'+r.data.added+' Arena Coins')}}catch(_){}}
+window.LAA={api,submit,claim,openLb,get best(){return user?user.best:0},get user(){return user}};
 setMode('login');apply();restore();
 addEventListener('online',()=>{if(user&&getPend())flushPending()});
 })();
@@ -5666,7 +5706,7 @@ function ntOkDmg(id,m){if(NET.over||performance.now()<(NET.lag[id]||0))return fa
 const DIR_ID='legends-arena-dir1',DIR={srv:null,cli:null,cc:null,ct:0,rooms:{}};
 function ntRoomInfo(){const L=NET.lobby,s=L.slots[0];return{code:NET.code,name:(s&&s.name)||'Sala',mode:L.mode,map:L.map,n:L.slots.length,cap:ntCap(),pw:!!NET.pw,pub:!!NET.pub}}
 function ntDirList(){const t=Date.now();return Object.values(DIR.rooms).filter(r=>r.pub&&t-r.ts<15000).map(r=>({code:r.code,name:r.name,mode:r.mode,map:r.map,n:r.n,cap:r.cap,pw:r.pw}))}
-function ntDirRender(L){const b=$('ntRooms');if(!b)return;b.innerHTML=L.length?L.map(r=>`<button class="mb sec ntRm" data-c="${ntEsc(r.code)}" data-p="${r.pw?1:0}"><b>${r.pw?'🔒 ':''}${ntEsc(r.name)}</b> · ${+r.n||0}/${+r.cap||0}</button>`).join(''):'<div class="ntM">No hay salas públicas ahora mismo. ¡Crea una!</div>'}
+function ntDirRender(L){const b=$('ntRooms');if(!b)return;b.innerHTML=L.length?L.map(r=>{const n=+r.n||0,cap=+r.cap||0,full=cap>0&&n>=cap;return`<button class="mb sec ntRm${full?' full':''}" data-c="${ntEsc(r.code)}" ${full?'disabled':''}><span class="ntRmN">Sala de ${ntEsc(r.name)}</span><span class="ntRmI">${n}/${cap}</span><span class="ntRmJ">${full?'Llena':'Unirse'}</span></button>`}).join(''):'<div class="ntM">No hay salas públicas ahora mismo. ¡Crea una!</div>'}
 function ntDirRecv(m){if(m&&m.t==='rooms'&&Array.isArray(m.L))ntDirRender(m.L)}
 function ntDirServe(){if(DIR.srv||typeof Peer==='undefined')return;const p=DIR.srv=new Peer(DIR_ID,NT_CFG);p.on('open',ntDirTick);
   p.on('connection',c=>{c.on('data',m=>{if(!m)return;if(m.t==='reg'&&m.r&&m.r.code)DIR.rooms[m.r.code]={...m.r,ts:Date.now(),c};else if(m.t==='list'){if(c.open)c.send({t:'rooms',L:ntDirList()})}else if(m.t==='unreg')delete DIR.rooms[m.code]});c.on('close',()=>{for(const k in DIR.rooms)if(DIR.rooms[k].c===c)delete DIR.rooms[k]})});
@@ -5680,7 +5720,7 @@ function ntDirTick(){const vis=$('ntPanel').style.display==='flex'&&$('ntV1').st
   if(!DIR.cc){const c=DIR.cc=DIR.cli.connect(DIR_ID,{reliable:true});DIR.ct=Date.now();c.on('open',ntDirTick);c.on('data',ntDirRecv);c.on('close',()=>{if(DIR.cc===c)DIR.cc=null});c.on('error',()=>{if(DIR.cc===c)DIR.cc=null});return}
   if(!DIR.cc.open){if(Date.now()-DIR.ct>8000)DIR.cc=null;return}
   if(host)DIR.cc.send({t:'reg',r:ntRoomInfo()});if(vis)DIR.cc.send({t:'list'})}
-$('ntRooms').onclick=e=>{const b=e.target.closest('.ntRm');if(!b)return;$('ntCode').value=b.dataset.c;if(b.dataset.p==='1'&&!$('ntPwJ').value.trim()){ntMsg('Esta sala tiene contraseña: escríbela y pulsa Unirse');$('ntPwJ').focus();return}ntJoin(b.dataset.c)};
+$('ntRooms').onclick=e=>{const b=e.target.closest('.ntRm');if(!b||b.disabled)return;ntJoin(b.dataset.c)};
 setInterval(ntDirTick,2000);new MutationObserver(ntDirTick).observe($('ntPanel'),{attributes:true,attributeFilter:['style']});
 // iPhone/Safari suspende la conexión al bloquear la pantalla o cambiar de app: al volver, se reconecta solo
 function ntWake(){for(const p of[NET.peer,DIR.cli,DIR.srv])ntRecon(p)}
@@ -5702,7 +5742,7 @@ function ntCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=
 function ntHost(mode,map){if(typeof Peer==='undefined'){ntMsg('No se pudo cargar la red (¿sin internet?)');return}ntLeave();NET.host=true;NET.code=ntCode();NET.pw=$('ntHasPw').checked?($('ntPw').value||'').trim().slice(0,16):'';NET.pub=$('ntPub').checked;ntMsg('Creando sala…');
   const peer=new Peer('legends-arena-'+NET.code,NT_CFG);NET.peer=peer;
   NET._ht=setTimeout(()=>{if(!NET.lobby){ntLeave();ntShow(1);ntMsg('No hay conexión con el servidor de salas (¿bloqueado o sin internet?)')}},12000);
-  peer.on('open',id=>{clearTimeout(NET._ht);NET.id=id;NET.lobby={mode,map:map==='m4'?'m4':'lane',slots:[],started:false};ntSlotAdd(id,$('ntName').value,ntMyAv(),ntMyBest());ntLobbyUI()});
+  peer.on('open',id=>{clearTimeout(NET._ht);NET.id=id;NET.lobby={mode,map:map==='m4'?'m4':'lane',slots:[],started:false};ntSlotAdd(id,$('ntName').value,ntMyAv(),ntMyBest());ntLobbyUI();ntFlushInv()});
   peer.on('connection',c=>{c.on('open',()=>{NET.conns[c.peer]=c});c.on('data',m=>ntHostRecv(c,m));c.on('close',()=>ntDrop(c.peer));c.on('error',()=>{if(!c.open)ntDrop(c.peer)})});
   peer.on('error',e=>{if(e&&e.type==='unavailable-id'&&!NET.on){ntHost(mode,map)}else ntErr(e)});peer.on('disconnected',()=>ntRecon(peer))}
 function ntJoin(code,tr){tr=tr|0;if(typeof Peer==='undefined'){ntMsg('No se pudo cargar la red (¿sin internet?)');return}code=ntEsc(code).toUpperCase();if(code.length!==5){ntMsg('El código tiene 5 caracteres');return}
@@ -5722,17 +5762,20 @@ function ntToLobby(){ldAbort();if(!NET.peer||!NET.lobby){ntLeave();showMain();re
   ntStallUI(false);Object.assign(NET,{on:false,players:[],me:null,over:false,map:'arena',goal:20,hs:{},seen:{},lag:{},ls:0,stall:false});running=false;clearField();
   ['ntScore','ntRes','ntEnd','pause','end','menu','main'].forEach(i=>$(i).style.display='none');$('ntPanel').style.display='flex';if(NET.lobby){NET.lobby.phase=null;if(NET.host)NET.lobby.started=false}ntLobbyUI()}
 // ---- Interfaz de la sala ----
-function ntShow(v){$('ntV1').style.display=v===1?'flex':'none';$('ntV2').style.display=v===2?'flex':'none'}
+function ntShow(v){$('ntV1').style.display=v===1?'flex':'none';$('ntV2').style.display=v===2?'flex':'none';try{ntFrRender()}catch(_){}}
 function ntMsg(t){$('ntMsg').textContent=t||'';$('ntMsg2').textContent=t||''}
 function ntLobbyUI(){const L=NET.lobby;if(!L)return;if(csSync(L))return;ntShow(2);ntMsg('');$('ntC').textContent=NET.code;$('ntModeT').textContent='Multijugador'+(NET.host?(NET.pw?' · 🔒':'')+(NET.pub?' · Pública':' · Privada'):'');const me=L.slots.find(s=>s.id===NET.id);
-  const AVS=window.LAAV?window.LAAV.AV:[];
-  const row=s=>{if(s.bot)return botRow(s);const rk=ntRk(s.best),im=s.av>=0&&AVS[s.av]?`style="background-image:url(${AVS[s.av]})"`:'';
-    return`<div class="ntP${s.id===NET.id?' me':''}" data-n="${ntEsc(s.name)}"><div class="ntPa" ${im}>${im?'':ntEsc(s.name).charAt(0).toUpperCase()}</div><div class="ntPr"><img src="${rk[3]}"><small style="color:${rk[2]}">${rk[1]}</small></div><div class="ntPn">${ntEsc(s.name)}${s.id===NET.id?' (tú)':''}</div><div class="ntPc">${s.ch?`<i style="background-image:url(${ASSET[s.ch].splash})"></i><span>${CHAR[s.ch].n}</span>`:'<span>—</span>'}</div></div>`};
-  $('ntList').innerHTML=['A','B'].map(t=>{const col=NT_TC[t].toString(16).padStart(6,'0'),ps=L.slots.filter(s=>s.team===t),empty=Math.max(0,L.mode-ps.length);
-    return`<div class="ntT" style="border-color:#${col}"><div class="ntTh"><b style="color:#${col}">${t==='A'?'Equipo azul':'Equipo rojo'} · ${ps.length}/${L.mode}</b>${me&&me.team===t?'':`<button class="mb sec" data-team="${t}">Unirme</button>`}${botAddBtn(L,t,ps)}</div>${ps.map(row).join('')}${'<div class="ntP ntE">Libre</div>'.repeat(empty)}</div>`}).join('');
+  const AVS=window.LAAV?window.LAAV.AV:[],hostU=NET.host&&!L.phase,SLN=4;
+  const botOpts=s=>'<option value="">Al azar</option>'+Object.keys(CHAR).map(k=>`<option value="${k}"${s.bch===k?' selected':''}>${CHAR[k].n}</option>`).join('');
+  const slot=(s,col)=>{if(s.bot)return`<div class="ntS ntBotS" style="--tc:#${col}"><div class="ntSa">🤖</div><div class="ntSn">${ntEsc(s.name)}</div>${hostU?`<select class="ntBotSel" data-bot="${ntEsc(s.id)}">${botOpts(s)}</select><button class="ntBotX" data-botdel="${ntEsc(s.id)}" aria-label="Quitar bot">✕</button>`:''}</div>`;
+    const im=s.av>=0&&AVS[s.av]?`style="background-image:url(${AVS[s.av]})"`:'';
+    return`<div class="ntS${s.id===NET.id?' me':''}" data-n="${ntEsc(s.name)}" style="--tc:#${col}"><div class="ntSa" ${im}>${im?'':ntEsc(s.name).charAt(0).toUpperCase()}</div><div class="ntSn">${ntEsc(s.name)}</div></div>`};
+  const pubB=hostU?`<button class="mb sec ntPubB" data-pubt="1">${NET.pub?'🌐 Pública':'🔒 Privada'}</button>`:'';
+  $('ntList').innerHTML=['A','B'].map(t=>{const col=NT_TC[t].toString(16).padStart(6,'0'),ps=L.slots.filter(s=>s.team===t),empty=Math.max(0,SLN-ps.length),mine=me&&me.team===t;
+    return`<div class="ntT" style="border-color:#${col}"><div class="ntTh"><b style="color:#${col}">${t==='A'?'Equipo azul':'Equipo rojo'} · ${ps.length}/${SLN}</b><span class="ntTb">${botAddBtn(L,t,ps)}${pubB}</span></div><div class="ntSl">${ps.map(s=>slot(s,col)).join('')}${Array.from({length:empty},()=>`<div class="ntS ntSe" ${mine?'':'data-team="'+t+'"'} style="--tc:#${col}"><div class="ntSa">${mine?'':'+'}</div><div class="ntSn">Libre</div></div>`).join('')}</div></div>`}).join('');
   $('ntChars').innerHTML=Object.keys(CHAR).map(k=>{const taken=me&&L.slots.some(s=>s!==me&&s.team===me.team&&s.ch===k);return`<button class="ntCh${me&&me.ch===k?' on':''}" data-k="${k}" ${taken?'disabled':''} style="background-image:url(${ASSET[k].splash})"><span>${CHAR[k].n}</span></button>`}).join('');
   const cap=ntCap(),n=t=>L.slots.filter(s=>s.team===t).length,ready=ntReady(L);$('ntStart').style.display='none';$('ntStart').disabled=!ready;
-  $('ntWait').textContent=L.phase?'Partida en preparación…':NET.host?'Elige un mapa para empezar · puedes jugar aunque estés solo':'Esperando a que el anfitrión elija el mapa…';ntMapUI(L)}
+  $('ntWait').textContent=L.phase?'Partida en preparación…':NET.host?'Elige un mapa para empezar · puedes jugar aunque estés solo':'Esperando a que el anfitrión elija el mapa…';ntMapUI(L);try{ntFrRender()}catch(_){}}
 function ntDoPick(ch){if(window.LOCK&&LOCK.c(ch)){LOCK.toast('Personaje bloqueado: desbloquéalo en Leyendas');return}const skn=SKS.get(ch);if(NET.host){ntPick(NET.id,ch,skn,ntHpOf(ch));ntLobbySync()}else if(NET.hc&&NET.hc.open)NET.hc.send({t:'pick',ch,skn,hp:ntHpOf(ch)})}
 function ntDoTeam(t){if(NET.host){ntTeamSet(NET.id,t);ntLobbySync()}else if(NET.hc&&NET.hc.open)NET.hc.send({t:'team',team:t})}
 function ntHostStart(){const L=NET.lobby;if(!NET.host||!L||!ntReady(L))return;L.started=true;const m={t:'start',slots:L.slots,map:L.map};ntBcast(m);ntLoad(m.slots,m.map)}
@@ -5741,7 +5784,7 @@ function ntBase(p){const tm=NET.players.filter(q=>q.team===p.team),i=tm.indexOf(
 function ntEnt(p){const e={rp:1,pid:p.id,type:'p',boss:false,at:-1,hit:false,mv:false,chT:0,x:p.x,z:p.z,hp:p.hp,max:p.max,spd:0,dm:0,spawn:0,atk:0,shoot:0,flash:0,ph:0,g:p.sk.g,bar:p.bar,weakT:0,_st:0,_sl:0,mat:{emissive:{setHex(){}},emissiveIntensity:0}};
   Object.defineProperty(e,'stun',{get(){return this._st},set(v){this._st=v;const rt=this.stRoot;this.stRoot=0;if(v>0)ntSendTo(this.pid,rt?{t:'fx',rt:v}:{t:'fx',st:v})}});
   Object.defineProperty(e,'slowT',{get(){return this._sl},set(v){this._sl=v;if(v>0)setTimeout(()=>ntSendTo(this.pid,{t:'fx',sl:{t:this._sl,f:this.slowF||.5}}),0)}});return e}
-function ntStart(slots,map){if(NET.lobby)NET.lobby.phase=null;$('csOv').style.display='none';kdaReset();NET.st={};NET.dl={};NET.hs={};NET.seen={};NET.lag={};NET.ls=performance.now();NET.stall=false;NET.m4=map==='m4';NET.map=(map==='lane'||map==='m4')?'lane':'arena';NET.goal=NET.m4?40:NET.map==='lane'?(slots.length>2?15:10):20;NET.players=slots.map(s=>({...s}));NET.me=NET.players.find(p=>p.id===NET.id);if(!NET.me)return;NET.score={A:0,B:0};NET.over=false;NET.on=true;NET.inv=0;NET.lastBy=null;NET.lastPBy=null;NET.lastPT=0;ntSlowT=0;pStunT=0;
+function ntStart(slots,map){NET._rw=0;NET._t0=performance.now();if(NET.lobby)NET.lobby.phase=null;$('csOv').style.display='none';kdaReset();NET.st={};NET.dl={};NET.hs={};NET.seen={};NET.lag={};NET.ls=performance.now();NET.stall=false;NET.m4=map==='m4';NET.map=(map==='lane'||map==='m4')?'lane':'arena';NET.goal=NET.m4?40:NET.map==='lane'?(slots.length>2?15:10):20;NET.players=slots.map(s=>({...s}));NET.me=NET.players.find(p=>p.id===NET.id);if(!NET.me)return;NET.score={A:0,B:0};NET.over=false;NET.on=true;NET.inv=0;NET.lastBy=null;NET.lastPBy=null;NET.lastPT=0;ntSlowT=0;pStunT=0;
   $('ntPanel').style.display='none';$('main').style.display='none';sel=NET.me.ch;startGame(NET.me.ch);
   const myT=NET.me.team;
   for(const p of NET.players){const b=ntBase(p);p.bx=b.x;p.bz=b.z;if(p===NET.me)continue;if(Array.isArray(p.hp)&&p.hp.includes('herir'))p.hr=1;
@@ -5765,7 +5808,7 @@ function ntDeath(vid,by){if(NET.over||!NET.host)return;const v=NET.players.find(
   const kt=k?k.team:(typeof by==='string'&&by.length===2&&by[0]==='t'?by[1]:null),ok=!!(kt&&kt!==v.team);if(ok)NET.score[kt]++;const m={t:'score',A:NET.score.A,B:NET.score.B,k:ok?by:null,v:vid};ntBcast(m);ntHandle(m);
   const w=NET.score.A>=NET.goal?'A':NET.score.B>=NET.goal?'B':null;if(w){NET.over=true;const e={t:'end',w};ntBcast(e);ntHandle(e)}}
 function ntOnScore(m){NET.score.A=m.A;NET.score.B=m.B;ntScoreUI();ntKda(m);if(NET.map==='lane'&&m.k===NET.id)gainXP(40);if(m.k===NET.id&&cur==='boris')brKill();if(m.k===NET.id&&cur==='jingji'){const jv=NET.players.find(q=>q.id===m.v);if(jv&&m.v!==NET.id&&isFinite(jv.x)&&isFinite(jv.z))jjKill({x:jv.x,z:jv.z})}if(m.k&&m.k===NET.id)addGold(250);banner(m.k?ntName(m.k)+' eliminó a '+ntName(m.v):ntName(m.v)+' fue derrotado')}
-function ntEnd(w,nx,sr,by){NET.over=true;const won=NET.me&&w===NET.me.team;$('ntEndT').textContent=won?'¡Victoria!':'Derrota';$('ntEndT').style.color=won?'#7dff7a':'#ff5a5f';$('ntEndS').textContent=(sr?(NET.me&&sr===NET.me.team?'Tu equipo se rindió · ':'El equipo rival se rindió · '):nx?'Nexo destruido · ':'')+(NET.me?`Tu equipo ${NET.score[NET.me.team]} — ${NET.score[NET.me.team==='A'?'B':'A']} Rival`:`Azul ${NET.score.A} — ${NET.score.B} Rojo`);$('pause').style.display='none';$('ntEnd').style.display='flex';if(window.ntEndTable)ntEndTable();SFX.level();if(NET.host&&NET.lobby){NET.lobby.started=false;ntBcast({t:'lobby',L:NET.lobby})}if(by&&by===NET.id)ntToLobby()}
+function ntEnd(w,nx,sr,by){NET.over=true;const won=NET.me&&w===NET.me.team;if(!NET._rw&&NET.me&&performance.now()-(NET._t0||0)>=60000){NET._rw=1;try{window.LAA&&LAA.claim&&LAA.claim(!!won)}catch(_){}}$('ntEndT').textContent=won?'¡Victoria!':'Derrota';$('ntEndT').style.color=won?'#7dff7a':'#ff5a5f';$('ntEndS').textContent=(sr?(NET.me&&sr===NET.me.team?'Tu equipo se rindió · ':'El equipo rival se rindió · '):nx?'Nexo destruido · ':'')+(NET.me?`Tu equipo ${NET.score[NET.me.team]} — ${NET.score[NET.me.team==='A'?'B':'A']} Rival`:`Azul ${NET.score.A} — ${NET.score.B} Rojo`);$('pause').style.display='none';$('ntEnd').style.display='flex';if(window.ntEndTable)ntEndTable();SFX.level();if(NET.host&&NET.lobby){NET.lobby.started=false;ntBcast({t:'lobby',L:NET.lobby})}if(by&&by===NET.id)ntToLobby()}
 function ntSurrender(){if(!NET.on||NET.over||!NET.me)return;if(NET.host)ntSurr(NET.id);else if(NET.hc&&NET.hc.open)NET.hc.send({t:'sur'})}
 function ntSurr(id){if(!NET.host||NET.over)return;const p=NET.players.find(q=>q.id===id);if(!p)return;NET.over=true;ntStSend();const e={t:'end',w:p.team==='A'?'B':'A',sr:p.team,by:id};ntBcast(e);ntHandle(e)}
 function ntOnLeft(id){const p=NET.players.find(q=>q.id===id);if(!p)return;if(p.sk)scene.remove(p.sk.g);if(p.mh)ntgHandsKill(p);if(p.bar)p.bar.remove();if(p.ent){const i=en.indexOf(p.ent);if(i>=0)en.splice(i,1)}
@@ -5801,13 +5844,34 @@ $('bMulti').onclick=()=>{TR.mode=false;$('main').style.display='none';$('ntPanel
 $('ntBack').onclick=()=>{$('ntPanel').style.display='none';$('main').style.display='flex'};
 let ntMk=1;
 $('ntV1').onclick=e=>{const m=e.target.closest('[data-m]');if(m){ntMk=+m.dataset.m;$('ntModeSel').querySelectorAll('[data-m]').forEach(b=>{const on=+b.dataset.m===ntMk;b.classList.toggle('sec',!on);b.classList.toggle('on',on)});return}
-  if(e.target.closest('#ntCreate')){if($('ntHasPw').checked&&!$('ntPw').value.trim()){ntMsg('Escribe la contraseña de tu sala');return}ntHost(4,'lane')}};
+  if(e.target.closest('#ntCreate')){ntHost(4,'lane')}};
 $('ntHasPw').onchange=()=>{$('ntPw').style.display=$('ntHasPw').checked?'block':'none'};
 $('ntJoin').onclick=()=>ntJoin($('ntCode').value.trim());
 $('ntChars').onclick=e=>{const b=e.target.closest('.ntCh');if(b&&!b.disabled)ntDoPick(b.dataset.k)};
 $('ntList').onclick=e=>{const b=e.target.closest('[data-team]');if(b)ntDoTeam(b.dataset.team)};
 $('ntStart').onclick=ntHostStart;
 $('ntLeave').onclick=()=>{ntLeave();$('ntPanel').style.display='none';$('main').style.display='flex'};
+// ---------- Amigos a la derecha de las salas: invitar (verde) o unirse a su sala (azul) ----------
+const NTF={pend:null},ntToast=t=>{try{FRS.toast(t)}catch(_){ntMsg(t)}};
+function ntFrRender(){const B=$('ntFrL');if(!B||$('ntPanel').style.display!=='flex')return;
+  const FR=window.FRS&&FRS.list?FRS.list():[],AV=window.LAAV?window.LAAV.AV:[];
+  B.innerHTML=FR.length?FR.map(f=>{const rk=ntRk(f.best),im=f.av>=0&&AV[f.av]?`style="background-image:url(${AV[f.av]})"`:'',
+    mine=!!(f.room&&NET.lobby&&NET.code===f.room.code),dis=mine||(!f.room&&(!f.online||f.inv>0)),lab=!f.room&&f.inv>0?f.inv:'+';
+    return`<div class="ntFr" data-n="${ntEsc(f.name)}"><div class="ntFa" ${im}>${im?'':ntEsc(f.name).charAt(0).toUpperCase()}<i class="${f.online?'on':''}"></i></div><div class="ntFt"><b>${ntEsc(f.name)}</b><small><img src="${rk[3]}" alt=""><span style="color:${rk[2]}">${rk[1]}</span></small></div><button class="ntFb ${f.room?'blue':'green'}" data-fr="${ntEsc(f.name)}" ${dis?'disabled':''} aria-label="${f.room?'Unirse a su sala':'Invitar a mi sala'}">${lab}</button></div>`}).join(''):'<div class="ntM">Aún no tienes amigos. Toca el nombre de un jugador en una sala para enviarle una solicitud.</div>'}
+async function ntSendInv(name){try{const r=await LAA.api('/api/invite',{method:'POST',body:{to:name,code:NET.code}});
+  ntToast(r.ok?'Invitación enviada a '+name:((r.data&&r.data.error)||'No se pudo invitar'));if(window.FRS)FRS.refresh()}catch(_){ntToast('Sin conexión')}}
+function ntFlushInv(){const l=NTF.pend;NTF.pend=null;if(l)l.forEach(ntSendInv)}
+function ntFrInvite(f){if(!window.LAA||!LAA.api||NET.on)return;
+  if(NET.lobby&&NET.code){ntSendInv(f.name);return}
+  if(NET.peer)return;(NTF.pend=NTF.pend||[]).push(f.name);ntHost(4,'lane')}
+function ntFrJoin(f){if(NET.on){ntToast('Termina tu partida primero');return}
+  if(NET.lobby&&NET.code===f.room.code)return;if(NET.peer)ntLeave();ntShow(1);ntJoin(f.room.code)}
+$('ntFrL').onclick=e=>{const b=e.target.closest('.ntFb');
+  if(!b){const r=e.target.closest('.ntFr');if(r&&window.FRS&&FRS.chat)FRS.chat(r.dataset.n);return}
+  if(b.disabled)return;const f=(window.FRS?FRS.list():[]).find(x=>x.name===b.dataset.fr);if(!f)return;if(f.room)ntFrJoin(f);else ntFrInvite(f)};
+document.getElementById('ntList').addEventListener('click',e=>{if(!e.target.closest('[data-pubt]')||!NET.host||!NET.lobby||NET.lobby.phase)return;
+  NET.pub=!NET.pub;$('ntPub').checked=NET.pub;ntDirTick();ntLobbyUI()});
+new MutationObserver(()=>{if($('ntPanel').style.display==='flex'){ntFrRender();if(window.FRS)FRS.refresh()}}).observe($('ntPanel'),{attributes:true,attributeFilter:['style']});
 // ================= BOTS (aliados / enemigos) · IA ligera simulada por el anfitrión =================
 // Un bot es un jugador más de la sala (slot con bot:1). El anfitrión lo mueve y lo hace atacar; los demás lo ven como a cualquier jugador remoto.
 (function(){
@@ -7047,10 +7111,10 @@ setInterval(render,100);
 </script>
 <script>
 (function(){const $=id=>document.getElementById(id);
-const M={arena:'bArena',multi:'bMulti',prueba:'bTrain'};let cur='arena';const box=$('mModes');
+const M={arena:'bArena',multi:'bMulti',prueba:'bTrain'};let cur='multi';const box=$('mModes');
 function render(){document.querySelectorAll('#mSelB img').forEach(i=>i.classList.toggle('on',i.dataset.k===cur));
  document.querySelectorAll('#mOpts .mo').forEach(b=>b.style.display=b.dataset.k===cur?'none':'');box.classList.remove('open')}
-$('mSelB').onclick=e=>{e.stopPropagation();box.classList.add('open')};
+$('mSelB').onclick=e=>{e.stopPropagation()};
 new MutationObserver(()=>$('mSelTx').classList.toggle('off',box.classList.contains('open'))).observe(box,{attributes:true,attributeFilter:['class']});
 $('mOpts').onclick=e=>{const b=e.target.closest('.mo');if(!b)return;e.stopPropagation();cur=b.dataset.k;render()};
 $('mJugar').onclick=()=>{box.classList.remove('open');$(M[cur]).onclick()};
@@ -7867,7 +7931,7 @@ async function refresh(){if(!U()||F.busy)return;F.busy=true;
     if(newReq.length){beepReq();if(NOTI())toast(newReq[0].name+' quiere ser tu amigo')}
     else if(accepted.length){beepReq();if(NOTI())toast(accepted[0].name+' aceptó tu solicitud')}
     else if(more)beep();
-    F.prev=F.total;dots();renderList()}}catch(_){}
+    F.prev=F.total;dots();renderList();try{ntFrRender()}catch(_){}}}catch(_){}
   F.busy=false}
 // ---- conversación ----
 function renderMsgs(){const B=$('frMsgs'),stick=B.scrollTop+B.clientHeight>=B.scrollHeight-30;
@@ -7913,7 +7977,7 @@ $('frAskX').onclick=()=>$('frAsk').style.display='none';
 $('frAsk').addEventListener('click',e=>{if(e.target===$('frAsk'))$('frAsk').style.display='none'});
 document.addEventListener('click',e=>{
   const b=e.target.closest('#chList .chC b');if(b){ask(b.textContent.replace(/:$/,''));return}
-  const p=e.target.closest('#ntList .ntP[data-n]');if(p)ask(p.dataset.n)},true);
+  const p=e.target.closest('#ntList .ntS[data-n]');if(p)ask(p.dataset.n)},true);
 // ---- eventos del panel ----
 $('mnFr').onclick=open;$('pFr').onclick=open;$('ntFr').onclick=open;{const fb=$('frb');if(fb){if(typeof tapBtn==='function')tapBtn(fb,()=>open());else fb.onclick=()=>open()}}$('frBack').onclick=close;
 $('frNot').onclick=()=>{try{localStorage.setItem(NK,NOTI()?'0':'1')}catch(_){}notLabel();dots();toast(NOTI()?'Notificaciones activadas':'Notificaciones desactivadas',true)};
@@ -7927,14 +7991,38 @@ $('frDel').onclick=async()=>{const f=F.list.find(x=>x.name.toLowerCase()===F.sel
   $('frDel').dataset.s='';$('frDel').textContent='Quitar';
   try{await api('/api/friends/remove',{method:'POST',body:{name:f.name}});F.sel=null;F.msgs=[];renderMsgs();head();await refresh()}catch(_){toast('Sin conexión')}};
 $('frSend').onclick=send;$('frIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
+// ---- invitaciones a sala: ventana con quién invita, Aceptar / Rechazar ----
+const INV={seen:new Set(),q:[],cur:null};
+{const st=document.createElement('style');st.textContent=`#invOv{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;background:rgba(3,8,18,.6)}
+#invOv *{font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;text-transform:uppercase;letter-spacing:calc(1*var(--u))}
+#invBox{width:min(calc(330*var(--u)),90vw);display:flex;flex-direction:column;align-items:center;gap:calc(10*var(--u));padding:calc(18*var(--u));border-radius:calc(16*var(--u));border:calc(2*var(--u)) solid #c99a3f;background:linear-gradient(#12294c,#091428);box-shadow:0 0 calc(22*var(--u)) rgba(50,150,255,.35);color:#fff;text-align:center}
+#invAv{width:calc(84*var(--u));height:calc(84*var(--u));border-radius:50%;border:calc(3*var(--u)) solid #c99a3f;background:#26364b center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:calc(34*var(--u));font-weight:800}
+#invN{font-size:calc(17*var(--u));font-weight:800;color:#ffd166;max-width:100%;overflow:hidden;text-overflow:ellipsis}#invT{font-size:calc(12*var(--u));opacity:.9}
+#invBt{display:flex;gap:calc(10*var(--u));width:100%}#invBt button{flex:1;height:calc(42*var(--u));border-radius:calc(10*var(--u));border:calc(2*var(--u)) solid;color:#fff;font-size:calc(13*var(--u));font-weight:800}
+#invYes{background:linear-gradient(#2fbf4f,#17802f);border-color:#7dff9a}#invNo{background:linear-gradient(#c33a3a,#7d1f1f);border-color:#ff8a8a}`;document.head.appendChild(st);
+const d=document.createElement('div');d.id='invOv';d.innerHTML='<div id="invBox"><div id="invAv"></div><div id="invN"></div><div id="invT">te invita a su sala</div><div id="invBt"><button id="invYes" type="button">Aceptar</button><button id="invNo" type="button">Rechazar</button></div></div>';document.body.appendChild(d)}
+const invBusy=()=>{try{return !!(NET.on||running)}catch(_){return false}};
+function showInv(){if(INV.cur||!INV.q.length||invBusy()||!U())return;const i=INV.q.shift(),a=AVS(),im=i.av>=0&&a[i.av];INV.cur=i;
+  const av=$('invAv');av.style.backgroundImage=im?`url(${a[i.av]})`:'none';av.textContent=im?'':i.name.charAt(0).toUpperCase();$('invN').textContent=i.name;$('invOv').style.display='flex';beepReq()}
+async function pollInv(){if(!U()||document.hidden)return;
+  try{const r=await api('/api/invites');if(r.ok&&r.data&&Array.isArray(r.data.invites))for(const i of r.data.invites)if(!INV.seen.has(i.id)){INV.seen.add(i.id);INV.q.push(i)}}catch(_){}
+  showInv()}
+function goInvite(code){if(NET.on){toast('Termina tu partida primero');return}
+  ['leg','shop','stp','laLb'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});close();
+  if(NET.peer)ntLeave();$('bMulti').click();ntShow(1);ntJoin(code)}
+async function ansInv(yes){const i=INV.cur;if(!i)return;INV.cur=null;$('invOv').style.display='none';
+  try{const r=await api('/api/invite/answer',{method:'POST',body:{id:i.id,accept:yes?1:0}});
+    if(yes){if(r.ok&&r.data&&r.data.code)goInvite(r.data.code);else toast('La invitación caducó')}}catch(_){if(yes)toast('Sin conexión')}
+  showInv()}
+$('invYes').onclick=()=>ansInv(true);$('invNo').onclick=()=>ansInv(false);
 // ---- sondeos periódicos ----
 let tk=0;
 setInterval(()=>{vis();if(!U()||document.hidden)return;tk++;
-  if(tk%2===0){let room='',pw=0;try{if(typeof NET!=='undefined'&&NET.host&&NET.lobby&&!NET.lobby.started&&NET.code){room=NET.code;pw=NET.pw?1:0}}catch(_){}
+  if(tk%2===0){let room='',pw=0;try{if(typeof NET!=='undefined'&&NET.lobby&&!NET.on&&!NET.lobby.started&&NET.code){room=NET.code;pw=0}}catch(_){}
     api('/api/presence',{method:'POST',body:{room,pw}}).catch(()=>{})}
-  refresh();if(F.open&&F.sel)loadDm()},3500);
+  refresh();pollInv();if(F.open&&F.sel)loadDm()},3500);
 notLabel();vis();
-window.FRS={open,refresh};
+window.FRS={open,refresh,toast,list:()=>F.list,chat:n=>{open();select(n)}};
 })();
 </script>
 <script id="perfV1">

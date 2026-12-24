@@ -154,6 +154,11 @@ function readBody(req, max) {
 // ---------------------------------------------------------------- amigos, mensajes privados y presencia
 const FR_MAX = 100, DM_MAX = 60, ONLINE_MS = 45000, ROOM_MS = 20000;
 const presence = new Map(); // key -> { seen, room, pw, roomAt } (solo en memoria)
+// Invitaciones a sala (en memoria): destinatario -> [{ id, from, code, at }] · espera de 10 s tras un rechazo
+const invites = new Map(), invCool = new Map(); let invSeq = 0;
+const INV_TTL = 60000, INV_WAIT = 10000;
+const invWait = (from, to) => Math.max(0, Math.ceil(((invCool.get(from + '>' + to) || 0) - Date.now()) / 1000));
+const MATCH_COINS = 50, MATCH_WIN_BONUS = 20;
 const pairKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 function ensureFr(u) {
   if (!Array.isArray(u.friends)) u.friends = [];
@@ -174,7 +179,7 @@ const dmOut = (m, me) => ({ id: m.id, mine: m.from === me, text: m.text, t: m.t 
 
 async function friendsApi(req, res, url) {
   const route = url.pathname;
-  if (!(route === '/api/presence' || route === '/api/friends' || route.startsWith('/api/friends/') || route === '/api/dm' || route === '/api/dm/read')) return false;
+  if (!(route === '/api/presence' || route === '/api/friends' || route.startsWith('/api/friends/') || route === '/api/dm' || route === '/api/dm/read' || route === '/api/invite' || route === '/api/invites' || route === '/api/invite/answer')) return false;
   const a = authUser(req);
   if (!a) { send(res, 401, { error: 'Sesión caducada' }); return true; }
   ensureFr(a.u);
@@ -198,7 +203,7 @@ async function friendsApi(req, res, url) {
       const msgs = dmList(me, fk), lr = a.u.read[fk] || 0;
       const unread = msgs.filter(m => m.from === fk && m.id > lr).length; total += unread;
       const last = msgs[msgs.length - 1];
-      return { name: fu.name, av: Number.isInteger(fu.chatAv) ? fu.chatAv : -1, best: fu.best || 0, online, room, unread,
+      return { name: fu.name, av: Number.isInteger(fu.chatAv) ? fu.chatAv : -1, best: fu.best || 0, online, room, unread, inv: invWait(me, fk),
         last: last ? { text: last.text.slice(0, 40), mine: last.from === me, t: last.t } : null };
     }).filter(Boolean);
     list.sort((x, y) => (y.unread > 0) - (x.unread > 0) || (y.online - x.online) || x.name.localeCompare(y.name));
@@ -251,6 +256,34 @@ async function friendsApi(req, res, url) {
       save();
     }
     send(res, 200, { ok: true }); return true;
+  }
+
+  // ---- invitaciones a la sala ----
+  if (route === '/api/invite' && req.method === 'POST') {
+    if (limited('inv:' + me, 12, 6e4)) { send(res, 429, { error: 'Más despacio' }); return true; }
+    const b = await body(); if (!b) { send(res, 400, { error: 'Solicitud inválida' }); return true; }
+    const f = find(b.to), code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+    ensureFr(f ? f.u : {});
+    if (!f || !a.u.friends.includes(f.k) || !(f.u.friends || []).includes(me)) { send(res, 403, { error: 'No es tu amigo' }); return true; }
+    if (code.length !== 5) { send(res, 400, { error: 'Primero crea tu sala' }); return true; }
+    const w = invWait(me, f.k);
+    if (w > 0) { send(res, 429, { error: 'Espera ' + w + ' s para volver a invitarlo', wait: w }); return true; }
+    const now = Date.now(), list = (invites.get(f.k) || []).filter(i => now - i.at < INV_TTL && i.from !== me);
+    list.push({ id: ++invSeq, from: me, code, at: now }); invites.set(f.k, list);
+    send(res, 200, { ok: true }); return true;
+  }
+  if (route === '/api/invites' && req.method === 'GET') {
+    const now = Date.now(), list = (invites.get(me) || []).filter(i => now - i.at < INV_TTL);
+    invites.set(me, list);
+    send(res, 200, { invites: list.map(i => { const u = db.users[i.from]; return u ? { id: i.id, name: u.name, av: Number.isInteger(u.chatAv) ? u.chatAv : -1, best: u.best || 0, code: i.code } : null; }).filter(Boolean) }); return true;
+  }
+  if (route === '/api/invite/answer' && req.method === 'POST') {
+    const b = await body(); if (!b) { send(res, 400, { error: 'Solicitud inválida' }); return true; }
+    const list = invites.get(me) || [], inv = list.find(i => i.id === +b.id);
+    if (!inv) { send(res, 200, { ok: true, gone: true }); return true; }
+    invites.set(me, list.filter(i => i !== inv));
+    if (!b.accept) invCool.set(inv.from + '>' + me, Date.now() + INV_WAIT); // quien invitó espera 10 s
+    send(res, 200, { ok: true, code: inv.code }); return true;
   }
 
   if (route === '/api/dm' && req.method === 'GET') {
@@ -363,6 +396,18 @@ async function api(req, res, url) {
     save();
     const rank = ranking().findIndex(u => u.name === a.u.name) + 1;
     return send(res, 200, { improved, best: a.u.best, wave: a.u.wave, rank: rank || null, coins: a.u.coins, added });
+  }
+
+  if (route === '/api/match' && req.method === 'POST') { // premio por jugar una partida multijugador: 50 Arena Coins (+20 si ganas)
+    const a = authUser(req);
+    if (!a) return send(res, 401, { error: 'Sesión caducada' });
+    let b; try { b = await readBody(req); } catch (_) { return send(res, 400, { error: 'Solicitud inválida' }); }
+    ensureAcc(a.u);
+    if (Date.now() - (a.u.lastMatchAt || 0) < 90000) return send(res, 429, { error: 'Demasiado rápido' });
+    a.u.lastMatchAt = Date.now();
+    const added = MATCH_COINS + (b && b.win ? MATCH_WIN_BONUS : 0);
+    a.u.coins += added; save(300);
+    return send(res, 200, { coins: a.u.coins, added });
   }
 
   if (route === '/api/leaderboard' && req.method === 'GET') {
