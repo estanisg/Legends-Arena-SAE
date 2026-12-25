@@ -1054,13 +1054,13 @@ html body #frb .frDot{right:calc(1*var(--u));top:calc(1*var(--u));width:calc(12*
 #ntRooms .ntRmI{opacity:.8;white-space:nowrap}#ntRooms .ntRmJ{padding:calc(5*var(--u)) calc(10*var(--u));border-radius:calc(8*var(--u));background:#1f8f3d;white-space:nowrap}
 #ntRooms .ntRm.full{opacity:.5}#ntRooms .ntRm.full .ntRmJ{background:#555}
 #ntCreate{width:100%}
-.ntRoomG{display:flex;flex-direction:column;gap:calc(10*var(--u))}
+#ntV2 .ntRoomG{display:flex!important;flex-direction:column!important;gap:calc(10*var(--u));grid-template-columns:none!important}#ntV2 .ntRR,#ntV2 #ntList{width:100%;max-width:none}.ntTb .mb{min-width:calc(78*var(--u))}
 #ntV2 #ntMaps{flex-direction:row}#ntV2 #ntMaps .ntMap{flex:1}
 #ntList{display:flex;flex-direction:column;gap:calc(8*var(--u))}
 #ntList .ntT{flex:none;padding:calc(8*var(--u)) calc(10*var(--u));background:rgba(0,0,0,.28)}
 #ntList .ntTh{display:flex;justify-content:space-between;align-items:center;gap:calc(6*var(--u));margin-bottom:calc(6*var(--u))}
 #ntList .ntTh>b{font-size:calc(12*var(--u))}.ntTb{display:flex;gap:calc(6*var(--u));flex:none}.ntTb .mb{width:auto;padding:calc(6*var(--u)) calc(10*var(--u))}
-.ntSl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(6*var(--u))}
+.ntSl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(6*var(--u))}
 .ntS{display:flex;flex-direction:column;align-items:center;gap:calc(4*var(--u));min-width:0;position:relative;cursor:pointer}
 .ntSa{width:calc(56*var(--u));height:calc(56*var(--u));border-radius:50%;border:calc(3*var(--u)) solid var(--tc,#c99a3f);background:#26364b center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:calc(22*var(--u));font-weight:800}
 .ntS.me .ntSa{box-shadow:0 0 0 calc(2*var(--u)) #ffb13b,0 0 calc(10*var(--u)) #ffb13b}
@@ -3723,7 +3723,7 @@ function gnGhost(p,m){const k=m.k,x=m.x,z=m.z,d=[m.dx,m.dz],px=()=>p.x!=null?p.x
 const BR={ult:0,on:false,d2:null,ls:0,hp:0,lv:0};window.BRU=0;window.BRAD=0;
 // Atributos de Boris: pasiva (+0,25% de robo de vida por cada 1% de Hambre) y bonos de la definitiva (nivel 1/2/3)
 function brStat(S){S.ls+=.25*P.mp;if(BR.on){S.ad+=[10,20,40][BR.lv];S.ls+=[5,10,20][BR.lv]}S.ls=Math.round(S.ls*10)/10}
-{const st=document.createElement('style');st.textContent='body.brOn .bar.m i{background:linear-gradient(90deg,#6e0a1a,#ff3b52)!important}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='body.brOn #hud .bar.m i,.ehud[data-ch="boris"] .bar.m i{background:linear-gradient(90deg,#6e0a1a,#ff3b52)!important}';document.head.appendChild(st)}
 const brCh=e=>!!(e&&(e.rp||e.type==='p'));
 // Pasiva: +0,5% de daño y +0,25% de robo de vida en ataques básicos por cada 1% de Hambre; +10% de Hambre al golpear a un campeón
 function brBasic(e,n){const h=P.mp;BR.ls=.25*h;n*=1+.005*h;if(brCh(e))P.mp=Math.min(P.mpMax,P.mp+10);return n}
@@ -3855,7 +3855,7 @@ function brGhost(p,m){const k=m.k,R=p.sk,x=m.x,z=m.z,d=[m.dx||0,m.dz||1];
 // El veneno ocupa la barra de maná (verde): +2,5/s (10/s con la ulti) y +5/s por cada campeón infectado. Las habilidades lo consumen.
 // Todos los efectos visuales (frasco, charco, escudo, aura de la ulti y símbolo de infección) se envían por red y los ven también los demás jugadores.
 const NOX={on:false,t:0,sh:false,st:null,hp:0,mx:0,spd0:0,zones:[],inf:new Map(),tk:0,marks:[],rings:new Set(),aur:new Set()};
-{const st=document.createElement('style');st.textContent='body.noxOn .bar.m i{background:linear-gradient(90deg,#1c6a0e,#8cff2e)!important}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='body.noxOn #hud .bar.m i,.ehud[data-ch="noxira"] .bar.m i{background:linear-gradient(90deg,#1c6a0e,#8cff2e)!important}';document.head.appendChild(st)}
 const noxK=e=>e.pid||e,noxC1=0x8cff2e,noxC2=0xb6ff4a,noxBh=ch=>(window.CHAR&&CHAR[ch]&&CHAR[ch].bh)||2.9;
 // Pasiva: resistencias según el veneno (0-25 +10% · 26-50 +20% · 51-75 +40% · 76-99 +80% · 100 +120%)
 const noxPas=()=>{const m=P.mp;return m>=100?1.2:m>75?.8:m>50?.4:m>25?.2:.1};
@@ -4849,7 +4849,7 @@ function ccUpd(q){const d=q.bar;if(!d)return;const c=d._cc||ccMk(d),ok=q.cc&&!q.
   if(on!==c.on){c.on=on;c.r.style.display=on?'block':'none';c.e.style.display=on?'flex':'none'}
   if(on){c.f.style.transform='scaleX('+Math.min(1,v/Math.max(.1,c.mx))+')';const y=!st;if(y!==c.y){c.y=y;c.f.style.background=y?'linear-gradient(#ffe066,#e0a800)':'linear-gradient(#c77dff,#7b2cbf)';c.ic.style.filter=y?'hue-rotate(140deg) saturate(1.3) brightness(1.15)':'none'}const tx=t.join(' · ');if(c.sp.textContent!==tx)c.sp.textContent=tx}}
 // ---- Barra de vida de los demás jugadores (igual que la del jugador: nombre, nivel, vida y maná) ----
-function ntMkHud(p,myT){const d=document.createElement('div');d.className='ehud '+(p.team===myT?'ally':'foe');
+function ntMkHud(p,myT){const d=document.createElement('div');d.className='ehud '+(p.team===myT?'ally':'foe');d.dataset.ch=p.ch;
   d.innerHTML='<div class="epn"></div><div class="enm"></div><div class="elv">1</div><div class="ebars"><div class="bar h"><b class="tr"></b><i></i><s class="og"></s><s class="gy"></s></div><div class="bar m"><i></i></div></div>';
   d.querySelector('.epn').textContent=p.name||'';d.querySelector('.enm').textContent=CHAR[p.ch].n;d.hi=d.querySelector('.bar.h i');d.mi=d.querySelector('.bar.m i');d.lv=d.querySelector('.elv');ccMk(d);document.body.appendChild(d);return d}
 function ntHudUpd(p){const d=p.bar;if(!d||!d.hi)return;const show=!p.dead&&p.sk&&p.sk.g.visible;d.style.display=show?'block':'none';if(!show)return;
