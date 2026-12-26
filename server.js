@@ -109,6 +109,7 @@ function ensureAcc(u) {
   if (!Array.isArray(u.unlC)) { u.unlC = []; ch = true; }
   if (!Array.isArray(u.unlS)) { u.unlS = []; ch = true; }
   if (String(u.name).toLowerCase() === VIP_NAME && !u.vip) { u.coins = COINS_VIP; u.vip = 1; ch = true; }
+  if (String(u.name).toLowerCase() === 'bartoafk' && !u.regaloBarto) { u.coins += 3000; u.regaloBarto = 1; ch = true; } // regalo único de 3000 Arena Coins
   if (ch) save();
 }
 const pub = u => { ensureAcc(u); return { name: u.name, best: u.best || 0, wave: u.wave || 0, coins: u.coins, unl: { c: u.unlC, s: u.unlS } }; };
