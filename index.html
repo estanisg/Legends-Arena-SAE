@@ -5425,7 +5425,7 @@ function lnMkNexus(team){const col=ntCH(team),gc=col===0x4da3ff?NX_BLUE:NX_RED,n
   const disc=new T.Mesh(new T.CircleGeometry(LN.R,48),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.1,side:T.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.y=.05;
   n.add(ring,disc);LN.g.add(n);return{g:n,cr,cm,rm:ring.material,dm:disc.material}}
 function lnBegin(){m4Pre();lnBuild();LN.on=true;LN.saved={ARENA,obst:obst.splice(0)};ARENA=1e4;ARENA_OBJ.forEach(o=>o.visible=false);scene.add(LN.g);LN.bgS={bg:scene.background,fog:scene.fog};scene.background=vivC(0x1d3a30);scene.fog=new T.Fog(0x1d3a30,48,125);
-  LN.nx={};LN.mn=[];LN.ents={};LN.fx=[];LN.id=0;LN.wt=5;LN.wn=0;LN.tm=0;LN.dec=0;LN.sync=0;LN.zt=0;LN.zin=0;LN.pxp=0;LN.fl=null;LN.hpS='';
+  LN.nx={};LN.mn=[];LN.ents={};LN.fx=[];LN.id=0;LN.wt=5;LN.wn=0;LN.tm=0;LN.dec=0;LN.sync=0;LN.zt=0;LN.zin=0;LN.pxp=0;LN.fl=null;LN.gt2=0;LN.hpS='';
   for(const t of['A','B']){const v=lnMkNexus(t),[x,z]=lnW(t==='A'?-LN.U:LN.U,0),hb=document.createElement('div');hb.className='hp';hb.innerHTML='<i></i>';hb.firstElementChild.style.background=ntCS(t);hb.style.width='calc(170*var(--u))';hb.style.height='calc(8*var(--u))';hb._h=85;document.body.appendChild(hb);
     const o={team:t,x,z,hp:LN.HP,max:LN.HP,v,bar:hb,flash:0};LN.nx[t]=o;obst.push({x,z,r:4.2});
     if(t!==NET.me.team){const e={rp:1,mid:'nx'+t,nx:1,type:'n',boss:false,at:-1,hit:false,mv:false,chT:0,x,z,hp:LN.HP,max:LN.HP,spd:0,dm:0,spawn:0,atk:0,shoot:0,flash:0,ph:0,g:v.g,bar:hb,weakT:0,stun:0,slowT:0,_st:0,_sl:0,mat:{emissive:{setHex(){}},emissiveIntensity:0}};o.e=e;en.push(e)}}
@@ -5473,11 +5473,13 @@ function lnNexusAI(dt){for(const t of['A','B']){const o=LN.nx[t];if(!o||o.hp<=0)
     if(tg.k==='m')lnHitM(tg.o,(LN.m4?250:50)*(tg.o.kind==='C'?.5:1),null);
     else{const dm=(LN.m4?250:50)*Math.pow(2,Math.min(o.esc||0,6));o.esc=(o.esc||0)+1;if(tg.p===NET.me)ntOnDmg({n:dm,by:'t'+t});else ntSendTo(tg.p.id,{t:'dmg',n:dm,by:'t'+t})}}}
 // ---- Flores verdes (mapa 1v1/2v2): dos junto a cada base; al matarlas curan de 100 (nivel 1) a 650 (nivel 13) ----
+// vida de la flor: 100 al minuto 0, sube hasta 1000 al minuto 10
+const flHp=()=>Math.round(100+900*Math.min(1,(LN.gt2||0)/600));
 const flVal=lv=>Math.round(100+550*(Math.min(13,Math.max(1,lv))-1)/12);
 function flHeal(){if(!(P.dead>0))hpAdd(flVal(P.lvl))}
 function flHost(dt){if(!LN.fl)LN.fl=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>({u:a*(LN.U-12),v:b*(LN.W-2.5),t:15,m:null}));
-  for(const f of LN.fl){const m=f.m;if(m&&m.hp>0){if(m.hp<m.max&&(LN.gt2||0)-(m.seen||0)>=3)m.hp=Math.min(m.max,m.hp+m.max*.1*dt);if(m.hp<m.prev)m.seen=LN.gt2;m.prev=m.hp;continue}
-    if(m){f.m=null;f.t=30}f.t-=dt;if(f.t<=0){const[x,z]=lnW(f.u,f.v);f.m={id:++LN.id,team:'N',r:3,kind:'Y',fl:1,x,z,hx:x,hz:z,hp:600,max:600,prev:600,a:0,at:-1,cd:0,hd:false,tg:null};LN.mn.push(f.m)}}
+  for(const f of LN.fl){const m=f.m;if(m&&m.hp>0){if(m.hp>=m.max)m.max=m.hp=m.prev=flHp();if(m.hp<m.max&&(LN.gt2||0)-(m.seen||0)>=3)m.hp=Math.min(m.max,m.hp+m.max*.1*dt);if(m.hp<m.prev)m.seen=LN.gt2;m.prev=m.hp;continue}
+    if(m){f.m=null;f.t=30}f.t-=dt;if(f.t<=0){const[x,z]=lnW(f.u,f.v);f.m={id:++LN.id,team:'N',r:3,kind:'Y',fl:1,x,z,hx:x,hz:z,hp:flHp(),max:flHp(),prev:flHp(),a:0,at:-1,cd:0,hd:false,tg:null};LN.mn.push(f.m)}}
   LN.gt2=(LN.gt2||0)+dt}
 function flGreen(h){h.g.traverse(o=>{if(!o.material)return;const a=Array.isArray(o.material),L=(a?o.material:[o.material]).map(x=>{if(!x.color)return x;const c=x.clone();c.color.r*=.3;c.color.b*=.6;if(x===h.mat)h.mat=c;return c});o.material=a?L:L[0]})}
 function lnHost(dt){if(LN.m4)m4Host(dt);else flHost(dt);for(const t of['A','B']){const o=LN.nx[t];if(o&&o.hp<=0&&!NET.over){lnNxEnd(t);return}}LN.wt-=dt;if(LN.wt<=0){LN.wt=LN.WAVE;lnWave()}LN.tm=(LN.tm||0)+dt;if(LN.tm>=(LN.m4?1e9:NET.players.length>2?480:300)){if(!LN.dec){LN.dec=1;const dm={t:'dec'};ntBcast(dm);ntHandle(dm)}for(const t of['A','B']){const o=LN.nx[t];if(!o||o.hp<=0||NET.over)continue;const d=LN.HP*.01*dt;if(o.hp-d<=0)lnHitN(t,o.hp);else o.hp-=d}}LN.ck=(LN.ck||0)+dt;lnNexusAI(dt);
@@ -5702,7 +5704,7 @@ function mnBar(e){const hb=e.bar,u=hb.children[1];if(!u)return;const d=bkDmgVs(e
 function jgBar(e){const hb=e.bar;if(!hb._jg)return;const n=Math.ceil(e.hp),b=hb.children[2],u=hb.children[1];if(hb._n!==n){hb._n=n;b.textContent=n}
   const hd=window.hpHerirDmg?hpHerirDmg():0,x=hd>0?Math.min(100,hd/e.max*100):-1;if(hb._x!==x){hb._x=x;if(x<0)u.style.display='none';else{u.style.display='block';u.style.left=x+'%'}}
   const lo=hd>0&&e.hp<=hd&&!!(window.hpHerirReady&&hpHerirReady());if(hb._lo!==lo){hb._lo=lo;hb.classList.toggle('lo',lo)}}
-function lnUp(dt){if(!LN.on)return;if(NET.me&&!NET.over){LN.pxp=(LN.pxp||0)+dt;while(LN.pxp>=1){LN.pxp-=1;gainXP(5)}}lnBushUp(dt);if(LN.m4)m4Up(dt);
+function lnUp(dt){if(!LN.on)return;if(NET.me&&!NET.over){LN.pxp=(LN.pxp||0)+dt;while(LN.pxp>=2){LN.pxp-=2;gainXP(1)}}lnBushUp(dt);if(LN.m4)m4Up(dt);
   if(NET.host&&!NET.over)lnHost(dt);
   const k=Math.min(1,dt*10);
   for(const id in LN.ents){const q=LN.ents[id],e=q.e;e.x+=(q.tx-e.x)*k;e.z+=(q.tz-e.z)*k;let da=q.a-q.ca;da=Math.atan2(Math.sin(da),Math.cos(da));q.ca+=da*Math.min(1,dt*12);
