@@ -830,6 +830,17 @@ html body #frb .frDot{right:calc(1*var(--u));top:calc(1*var(--u));width:calc(12*
 .dLvB{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:.85em;opacity:.95}.dLvB span{margin-right:4px;opacity:.8}
 .dlv{min-width:30px;height:28px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-weight:700}.dlv.on{background:#ffb13b;color:#111;border-color:#ffb13b}
 </style>
+<style>#cfgVol{display:flex;flex-direction:column;gap:calc(4*var(--u));width:100%}
+#cfg #cfgVol label{display:flex;justify-content:space-between}
+#cfgVolR{width:100%;height:calc(28*var(--u));margin:0;accent-color:#ffb13b;touch-action:none;cursor:pointer}</style>
+<script>
+// ---- Volumen general: todo el audio del juego pasa por una ganancia maestra ----
+(function(){let v=1;try{const x=parseFloat(localStorage.getItem('la_vol'));if(x>=0&&x<=1)v=x}catch(_){}
+const M=[];
+window.mOut=a=>{let m=M.find(q=>q.context===a);if(!m){m=a.createGain();m.gain.value=v;m.connect(a.destination);M.push(m)}return m};
+window.mVol=n=>{if(n===undefined)return v;v=Math.min(1,Math.max(0,n));M.forEach(m=>m.gain.value=v);try{localStorage.setItem('la_vol',v)}catch(_){}};
+})();
+</script>
 </head>
 <body>
 <div id="load"><div id="ldBox"><img id="ldLogo" alt="Legends Arena"><h1 id="ldT">LEGENDS ARENA</h1><div id="ldInfo"><span id="ldTxt">Cargando…</span><span id="ldPct">0%</span></div><div id="ldTrack"><div id="ldIn"><div id="ldBar"></div></div></div><div id="ldHint">Preparando efectos, modelos y mapas para que todo corra fluido</div></div></div>
@@ -853,7 +864,9 @@ html body #frb .frDot{right:calc(1*var(--u));top:calc(1*var(--u));width:calc(12*
 <div id="chProf"><div id="chProfBox"><h3>Perfil del chat</h3><div id="chAvs"></div><div id="chCols"></div><div id="chPrev"></div><button id="chProfOk">Listo</button></div></div>
 <div id="ver">Creado por Estanis v0.1</div></div>
 <div id="pause" class="ov"><div class="pb"><h2>Pausa</h2><button class="mb" id="pRes">Resumir</button><button class="mb sec" id="pStat">Atributos</button><button class="mb sec" id="pChar">Cambiar personaje</button><button class="mb sec" id="pFr" style="display:none;position:relative">Amigos<span class="frDot" id="frDotP"></span></button><button class="mb sec" id="pQual">Ajustes</button><button class="mb sec" id="pHome">Volver al inicio</button></div></div>
-<div id="cfg" class="ov" style="z-index:130"><button class="homeBtn" id="cfgHome" aria-label="Volver"></button><div class="pb" style="width:min(calc(400*var(--u)),90vw)"><h2>Ajustes</h2><p>Si el juego va lento en tu celular, baja estas opciones.</p>
+<div id="cfg" class="ov" style="z-index:130"><button class="homeBtn" id="cfgHome" aria-label="Volver"></button><div class="pb" style="width:min(calc(400*var(--u)),90vw)"><h2>Ajustes</h2>
+<div id="cfgVol"><label for="cfgVolR"><span>Volumen del juego</span><span id="cfgVolN">100%</span></label><input type="range" id="cfgVolR" min="0" max="100" step="5" value="100"></div>
+<p>Si el juego va lento en tu celular, baja estas opciones.</p>
 <div class="cfgRow"><button class="mb sec" data-p="alto">Alto</button><button class="mb sec" data-p="medio">Medio</button><button class="mb sec" data-p="bajo">Bajo</button><button class="mb sec" data-p="minimo">Mínimo</button></div>
 <div id="cfgG"><button class="mb sec" data-o="res"></button><button class="mb sec" data-o="fps"></button><button class="mb sec" data-o="part"></button><button class="mb sec" data-o="mm"></button><button class="mb sec" data-o="ui"></button><button class="mb sec" data-o="aa"></button><button class="mb sec" data-o="ol"></button></div>
 <button class="mb sec" id="cfgR" style="display:none">Recargar para aplicar suavizado</button><button class="mb" id="cfgX">Cerrar</button></div></div>
@@ -1732,10 +1745,10 @@ const MMZ=1.25;function drawMM(){const s=mm.width,k=v=>(v+(LN.m4?64*M4F/MMZ:40))
 // ---------- Sonido y efectos ----------
 let AC=null,muted=false,shake=0,lvT=0,flash2=0,lastH=0;
 function ac(){if(muted)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(_){return null}}if(AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(_){}}return AC}
-function tone(f,d,ty,v,f2,dl){const a=ac();if(!a)return;const t0=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v||.15,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+.02)}
+function tone(f,d,ty,v,f2,dl){const a=ac();if(!a)return;const t0=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v||.15,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(mOut(a));o.start(t0);o.stop(t0+d+.02)}
 function noise(d,f1,f2,v){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
   const s=a.createBufferSource();s.buffer=b;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f1,a.currentTime);bp.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);
-  const g=a.createGain();g.gain.setValueAtTime(v||.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);s.connect(bp);bp.connect(g);g.connect(a.destination);s.start()}
+  const g=a.createGain();g.gain.setValueAtTime(v||.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);s.connect(bp);bp.connect(g);g.connect(mOut(a));s.start()}
 const SFX={swing:()=>noise(.2,500,3000,.22),
   hit:c=>{if(IVQ||NS(cur))return;const n=performance.now();if(n-(SFX._t||0)<70)return;SFX._t=n;tone(c?260:170,.14,'square',.1,60);noise(.09,2200,500,.14);if(c)tone(880,.18,'triangle',.08,1320)},
   stun:()=>{tone(1200,.25,'sine',.08,1800);tone(1800,.2,'sine',.06,2400,.08)},
@@ -1756,17 +1769,17 @@ function musLoad(){if(MUS.loading)return;const a=ac();if(!a)return;MUS.loading=t
   const dec=(b64,cb)=>{try{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));a.decodeAudioData(u.buffer,cb,()=>{MUS.loading=false})}catch(_){MUS.loading=false}};
   dec(BTN_SND_B64,b=>{MUS.btn=b});dec(MENU_MUSIC_B64,b=>{MUS.buf=b;musSync()})}
 function musSync(){const a=AC;if(!a)return;const on=MUS.want&&!muted&&!!MUS.buf,t=a.currentTime;
-  if(on&&!MUS.src){const g=a.createGain(),s=a.createBufferSource();s.buffer=MUS.buf;s.loop=true;s.connect(g);g.connect(a.destination);
+  if(on&&!MUS.src){const g=a.createGain(),s=a.createBufferSource();s.buffer=MUS.buf;s.loop=true;s.connect(g);g.connect(mOut(a));
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(MUS.vol,t+.8);s.start(t);MUS.src={s,g}}
   else if(!on&&MUS.src){const{s,g}=MUS.src;MUS.src=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);s.stop(t+.45)}catch(_){}}}
-function btnSnd(){if(muted||!MUS.btn)return false;const a=ac();if(!a)return false;const s=a.createBufferSource();s.buffer=MUS.btn;s.connect(a.destination);s.start();return true}
+function btnSnd(){if(muted||!MUS.btn)return false;const a=ac();if(!a)return false;const s=a.createBufferSource();s.buffer=MUS.btn;s.connect(mOut(a));s.start();return true}
 {const oldClick=SFX.click;SFX.click=()=>{if(!btnSnd())oldClick()}}
 // suena en todos los botones de los menús (las tarjetas de calidad ya llaman a SFX.click)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.classList.contains('pfc')||b.id==='shBuy'||b.id==='shSell'||b.closest('#rec'))return;
   if(b.closest('#main,#menu,#pause,#cfg,#end,#perf,#ntPanel,#ntEnd,#shop,#rec'))btnSnd()},true);
 // el audio solo puede arrancar tras un gesto del jugador
 function audioUnlock(){const a=ac();if(!a)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(_){}
-  if(a.state!=='running'||!a._ul){a._ul=1;try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}catch(_){}}}
+  if(a.state!=='running'||!a._ul){a._ul=1;try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(mOut(a));s.start(0)}catch(_){}}}
 ['touchstart','touchend','pointerdown','pointerup','click','keydown'].forEach(n=>addEventListener(n,()=>{audioUnlock();musLoad();musSync()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')audioUnlock()});addEventListener('pageshow',()=>{if(AC&&AC.state!=='running')audioUnlock()});
 // música mientras no se está jugando (menús, lobby, pausa, fin de partida)
@@ -1878,7 +1891,9 @@ const CFGP={alto:{res:1,fps:0,part:1,mm:0,ui:1,ol:1},medio:{res:.75,fps:0,part:.
 function cfgApply(init){RES=CFG.res;document.body.classList.toggle('lite',!CFG.ui);mm.style.display=CFG.mm===2?'none':'';pts.visible=CFG.part>0;camera.layers[CFG.ol?'enable':'disable'](1);if(!init)resize();try{localStorage.setItem('la_cfg2',JSON.stringify(CFG))}catch(_){}}
 function cfgUI(){document.querySelectorAll('#cfg [data-o]').forEach(b=>{const o=CFGO.find(q=>q[0]===b.dataset.o),i=Math.max(0,o[2].indexOf(CFG[o[0]]));b.textContent=o[1]+': '+o[3][i]+(o[0]==='aa'&&CFG.aa!==AA0?' (al recargar)':'')});
   document.querySelectorAll('#cfg [data-p]').forEach(b=>b.classList.toggle('on',CFG.pre===b.dataset.p));$('cfgR').style.display=CFG.aa!==AA0?'block':'none'}
-function cfgOpen(){cfgUI();$('cfg').style.display='flex'}
+function volUI(){const n=Math.round(mVol()*100);$('cfgVolR').value=n;$('cfgVolN').textContent=n+'%'}
+$('cfgVolR').addEventListener('input',e=>{mVol(e.target.value/100);volUI()});
+function cfgOpen(){volUI();cfgUI();$('cfg').style.display='flex'}
 $('cfg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='cfgX'){$('cfg').style.display='none';return}if(b.id==='cfgR'){location.reload();return}
   if(b.dataset.o){const o=CFGO.find(q=>q[0]===b.dataset.o);CFG[o[0]]=o[2][(o[2].indexOf(CFG[o[0]])+1)%o[2].length];CFG.pre=null;cfgApply()}
@@ -2349,7 +2364,7 @@ function trimSnd(a,b,k){
     for(let i=0;i<m2;i++){let q=0;for(let c=0;c<nc;c++){const o=T[c];for(let j=i*w2,e2=j+w2;j<e2;j++)q+=o[j]*o[j]}r[i]=Math.sqrt(q/(nc*w2));if(r[i]>mx)mx=r[i]}
     let i=0;while(i<m2&&r[i]<.7*mx)i++;imp=(i*w2+w2/2)/sr}
   IMP[k]=imp;return nb}
-function playNow(k,v,r,off){const a=ac();if(!a||!SB[k])return;const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[k];if(r)s.playbackRate.value=r;g.gain.value=v||1;s.connect(g);g.connect(a.destination);s.start(0,off||0)}
+function playNow(k,v,r,off){const a=ac();if(!a||!SB[k])return;const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[k];if(r)s.playbackRate.value=r;g.gain.value=v||1;s.connect(g);g.connect(mOut(a));s.start(0,off||0)}
 // dl = segundos que faltan para el impacto del juego: el golpe del audio cae justo ahí (si el clip es más corto que dl, se espera; si dl es menor, se adelanta el inicio del clip)
 function playClip(k,v,r,dl){const a=ac();if(!a||!SB[k]){loadSnd();return}const rr=r||1,w=(dl||0)-(IMP[k]||0)/rr;if(w>.012){later(()=>playNow(k,v,r,0),w);return}playNow(k,v,r,w<0?-w*rr:0)}
 // ---- Stanley (pistolero) y Miracle (hechicera) ----
@@ -2827,7 +2842,7 @@ function ivFanFx(x,z,a,sg,R){const g=ivFanG||(ivFanG=new T.PlaneGeometry(2,2)),m
   o=new T.Mesh(g,m);o.rotation.x=-Math.PI/2;o.scale.set(R,R,1);o.position.set(x,.09,z);o.renderOrder=2;o.userData.noOl=1;scene.add(o);IV_FX.push({o,m,t:0,L:.45})}
 function ivVol(S){if(S.own===ivLoc)return 1;const d=Math.hypot(S.own.x-P.x,S.own.z-P.z);return Math.max(0,1-d/30)*.9}
 function ivClip(S,k,r){const v=ivVol(S);if(v>.02)playClip(k,v,r)}
-function ivRPlay(S,k,v){const a=ac();if(!a||!SB[k]||v<=.02)return;S.rs=S.rs||{};ivRStop(S,k);const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[k];g.gain.value=v;s.connect(g);g.connect(a.destination);const o={s,g};S.rs[k]=o;s.onended=()=>{if(S.rs&&S.rs[k]===o)delete S.rs[k]};s.start()}
+function ivRPlay(S,k,v){const a=ac();if(!a||!SB[k]||v<=.02)return;S.rs=S.rs||{};ivRStop(S,k);const s=a.createBufferSource(),g=a.createGain();s.buffer=SB[k];g.gain.value=v;s.connect(g);g.connect(mOut(a));const o={s,g};S.rs[k]=o;s.onended=()=>{if(S.rs&&S.rs[k]===o)delete S.rs[k]};s.start()}
 function ivRStop(S,k){const o=S.rs&&S.rs[k];if(!o)return;delete S.rs[k];try{const t=AC.currentTime;o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+.15);o.s.stop(t+.17)}catch(_){}}
 function ivFxBasic(S,tx,tz,hv,cr){const o=S.own,ox=o.x,oz=o.z,dx=tx-ox,dz=tz-oz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,far=d>4,i=S.sw^=1,sg=i?1:-1,rx=-uz,rz=ux,b=S.b[i],a=Math.atan2(ux,uz),sm=u=>Math.pow(Math.sin(Math.PI*u),.55);
   ivClip(S,'iba',(cr===undefined?hv:cr)?.78:1);emit(tx,1.4,tz,hv?14:8,IV_RED,5,.35,1);
@@ -2870,10 +2885,10 @@ function ivS2(d){if(!ready('s2'))return;P.mp-=MP.s2;cd.s2=CD.s2;sw.on=false;auto
     ivPull.push({e,x0:e.x,z0:e.z,x1,z1,t:0,L:.52});if(e.rp&&e.pid&&NET.on)ntSendTo(e.pid,{t:'fx',pl:[+x1.toFixed(1),+z1.toFixed(1)]})},.3)}
   else if(ty===2&&Ln>2){const k=Ln-1.4;later(()=>{if(P.dead||cur!=='ivar')return;ivSP={x0:P.x,z0:P.z,x1:P.x+d[0]*k,z1:P.z+d[1]*k,t:0,L:.6};shake=Math.max(shake,.25)},.28)}}
 let ivUdS=null;
-function ivUdPlay(){const a=ac();if(!a||!SB.iud){loadSnd();return}ivUdStop();const s=a.createBufferSource(),g=a.createGain();s.buffer=SB.iud;s.connect(g);g.connect(a.destination);const o={s,g};ivUdS=o;s.onended=()=>{if(ivUdS===o)ivUdS=null};s.start()}
+function ivUdPlay(){const a=ac();if(!a||!SB.iud){loadSnd();return}ivUdStop();const s=a.createBufferSource(),g=a.createGain();s.buffer=SB.iud;s.connect(g);g.connect(mOut(a));const o={s,g};ivUdS=o;s.onended=()=>{if(ivUdS===o)ivUdS=null};s.start()}
 function ivUdStop(){if(!ivUdS)return;const{s,g}=ivUdS;ivUdS=null;try{const t=AC.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.15);s.stop(t+.17)}catch(_){}}
 let ivUsS=null;
-function ivUsPlay(){const a=ac();if(!a||!SB.ius){loadSnd();return}ivUsStop();const s=a.createBufferSource(),g=a.createGain();s.buffer=SB.ius;s.connect(g);g.connect(a.destination);const o={s,g};ivUsS=o;s.onended=()=>{if(ivUsS===o)ivUsS=null};s.start()}
+function ivUsPlay(){const a=ac();if(!a||!SB.ius){loadSnd();return}ivUsStop();const s=a.createBufferSource(),g=a.createGain();s.buffer=SB.ius;s.connect(g);g.connect(mOut(a));const o={s,g};ivUsS=o;s.onended=()=>{if(ivUsS===o)ivUsS=null};s.start()}
 function ivUsStop(){if(!ivUsS)return;const{s,g}=ivUsS;ivUsS=null;try{const t=AC.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.15);s.stop(t+.17)}catch(_){}}
 function ivEnd(){ivUdStop();ivUsStop();if(ivHp){P.max=Math.max(1,P.max-ivHp);P.hp=Math.min(P.hp,P.max);ivHp=0}ivU=0;if(C)RNG=C.rng}
 function ivS3(d){if(!ready('s3'))return;P.mp-=MP.s3;cd.s3=CD.s3;sw.on=false;auto=false;rootT=.5;act('3',.6);skA=.5;
@@ -7939,7 +7954,7 @@ function toast(t){const d=$('frToast');d.textContent=t;d.style.display='block';c
 let ac=null;
 function audioInit(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==='suspended')ac.resume()}catch(_){}}
 addEventListener('pointerdown',audioInit,{passive:true});
-function tones(list,type,vol){audioInit();if(!ac)return;try{const t=ac.currentTime;list.forEach(([f,d,l])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(vol,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+l);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+l+.03)})}catch(_){}}
+function tones(list,type,vol){audioInit();if(!ac)return;try{const t=ac.currentTime;list.forEach(([f,d,l])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(vol,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+l);o.connect(g);g.connect(mOut(ac));o.start(t+d);o.stop(t+d+l+.03)})}catch(_){}}
 const beep=()=>{if(NOTI())tones([[880,0,.22],[1175,.13,.22]],'sine',.2)};
 const beepReq=()=>{if(NOTI())tones([[523,0,.16],[659,.12,.16],[784,.24,.16],[1047,.36,.4]],'triangle',.22)};
 // ---- visibilidad y puntos amarillos ----
