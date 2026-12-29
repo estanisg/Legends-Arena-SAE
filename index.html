@@ -4227,7 +4227,7 @@ function euS1(d,a){if(!begin('s1'))return;P.ang=Math.atan2(d[0],d[1]);act('1',.4
   const sp=EU_SP,x=P.x+d[0]*1.4,z=P.z+d[1]*1.4,m=euStreamMesh();m.rotation.y=ang0;euCastFx(P.x,P.z,3.2);emit(x,1.6,z,14,euB,7,.3,.8);
   shoot({sw:1,end:b=>euS1End(b.m),mesh:m,col:euB,sp,life:(12-1.4)/sp,r:1.4,x,z,dx:d[0],dz:d[1],pierce:99,up:b=>euStreamUp(b,ang0),fn:e=>euS1Hit(e)});
   playClip('mih1',.7,1.1);shake=Math.max(shake,.12)},.1)}
-const EU_SP=36/.35; // tiempo de vuelo reducido un 65%
+const EU_SP=(12-1.4)/.5; // tarda 0,5 s en llegar al final del recorrido
 // al llegar, la estela se recoge en la punta y se desvanece
 function euS1End(m){const u=m.userData.u;euSplash(m.position.x,m.position.z,1.8);elFx(m,.18,(o,k)=>{m.scale.set(1-.6*k,1-.6*k,Math.max(.01,1-k));u.uT.value+=.016;u.uA.value=1-k})}
 // ---- H2: Vórtice Acuático ----
