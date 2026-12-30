@@ -841,6 +841,10 @@ window.mOut=a=>{let m=M.find(q=>q.context===a);if(!m){m=a.createGain();m.gain.va
 window.mVol=n=>{if(n===undefined)return v;v=Math.min(1,Math.max(0,n));M.forEach(m=>m.gain.value=v);try{localStorage.setItem('la_vol',v)}catch(_){}};
 })();
 </script>
+<style>/* controles de abajo un poco más arriba para apuntar cómodo (ajustar --lift) */
+:root{--lift:calc(48*var(--u))}
+#atk,#s1,#s2,#s3,#ab1,#ab2,#pas,#fb,#hpBox,#rcBtn{margin-bottom:var(--lift)!important}
+</style>
 </head>
 <body>
 <div id="load"><div id="ldBox"><img id="ldLogo" alt="Legends Arena"><h1 id="ldT">LEGENDS ARENA</h1><div id="ldInfo"><span id="ldTxt">Cargando…</span><span id="ldPct">0%</span></div><div id="ldTrack"><div id="ldIn"><div id="ldBar"></div></div></div><div id="ldHint">Preparando efectos, modelos y mapas para que todo corra fluido</div></div></div>
